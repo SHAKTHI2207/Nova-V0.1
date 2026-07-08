@@ -1,0 +1,5 @@
+say "Hello Nova"
+age = 20
+if age >= 18
+    say "Adult"
+
