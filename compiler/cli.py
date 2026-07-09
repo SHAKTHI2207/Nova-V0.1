@@ -245,7 +245,7 @@ def build_command() -> argparse.ArgumentParser:
 
 def print_banner() -> None:
     print("╔════════════════════════════════════╗")
-    print("║            Nova 0.1.0             ║")
+    print("║            Nova 0.2               ║")
     print("║     Simple. Readable. Compiled.   ║")
     print("╚════════════════════════════════════╝")
     print()

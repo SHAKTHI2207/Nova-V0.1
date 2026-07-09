@@ -51,7 +51,7 @@ class CLITests(unittest.TestCase):
 
         output = buffer.getvalue()
         self.assertEqual(exit_code, 0)
-        self.assertIn("Nova 0.1.0", output)
+        self.assertIn("Nova 0.2", output)
 
 
 if __name__ == "__main__":
