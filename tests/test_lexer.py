@@ -61,6 +61,13 @@ class LexerTests(unittest.TestCase):
             ],
         )
 
+    def test_while_loop_keyword_is_tokenized(self):
+        source = 'while count < 5\n    say count\n'
+
+        tokens = Lexer(source).scan_tokens()
+
+        self.assertIn("WHILE", [token.display() for token in tokens])
+
     def test_comments_and_blank_lines_are_ignored(self):
         source = '# full-line comment\n\nsay "Hi" # inline comment\n'
 

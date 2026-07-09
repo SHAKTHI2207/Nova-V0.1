@@ -20,5 +20,6 @@ from .statements import (
     PrintNode,
     RepeatNode,
     ReturnNode,
+    WhileNode,
 )
 

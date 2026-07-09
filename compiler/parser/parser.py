@@ -41,6 +41,8 @@ class Parser:
             return self.if_statement()
         if self.match(TokenType.REPEAT):
             return self.repeat_statement()
+        if self.match(TokenType.WHILE):
+            return self.while_statement()
         if self.match(TokenType.RETURN):
             return self.return_statement()
         if self.match(TokenType.SAY):
@@ -87,6 +89,11 @@ class Parser:
         count = self.expression()
         body = self.block()
         return nodes.RepeatNode(count, body)
+
+    def while_statement(self) -> nodes.WhileNode:
+        condition = self.expression()
+        body = self.block()
+        return nodes.WhileNode(condition, body)
 
     def return_statement(self) -> nodes.ReturnNode:
         if self.check(TokenType.NEWLINE) or self.check(TokenType.DEDENT) or self.check(TokenType.EOF):

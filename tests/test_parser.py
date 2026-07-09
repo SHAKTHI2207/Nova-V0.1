@@ -75,6 +75,18 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(repeat.count, nodes.NumberLiteral(3))
         self.assertIsInstance(repeat.body[0], nodes.PrintNode)
 
+    def test_parse_while(self):
+        program = parse_source('while count < 5\n    say count\n')
+
+        loop = program.statements[0]
+
+        self.assertIsInstance(loop, nodes.WhileNode)
+        self.assertIsInstance(loop.condition, nodes.BinaryExpression)
+        self.assertEqual(loop.condition.left, nodes.Identifier("count"))
+        self.assertEqual(loop.condition.right, nodes.NumberLiteral(5))
+        self.assertEqual(loop.condition.operator.lexeme, "<")
+        self.assertIsInstance(loop.body[0], nodes.PrintNode)
+
     def test_parse_function_return_and_call(self):
         program = parse_source(
             "fn add(a, b)\n"

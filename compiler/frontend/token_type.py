@@ -9,6 +9,7 @@ class TokenType(Enum):
     ORELSE = auto()
     ELSE = auto()
     REPEAT = auto()
+    WHILE = auto()
     FN = auto()
     RETURN = auto()
     TRUE = auto()

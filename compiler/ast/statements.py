@@ -44,6 +44,12 @@ class RepeatNode(Statement):
 
 
 @dataclass(frozen=True)
+class WhileNode(Statement):
+    condition: Expression
+    body: list[Statement]
+
+
+@dataclass(frozen=True)
 class FunctionNode(Statement):
     name: str
     parameters: list[str]

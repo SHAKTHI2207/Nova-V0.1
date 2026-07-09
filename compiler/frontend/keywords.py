@@ -8,6 +8,7 @@ KEYWORDS = {
     "orelse": TokenType.ORELSE,
     "else": TokenType.ELSE,
     "repeat": TokenType.REPEAT,
+    "while": TokenType.WHILE,
     "fn": TokenType.FN,
     "return": TokenType.RETURN,
     "true": TokenType.TRUE,
