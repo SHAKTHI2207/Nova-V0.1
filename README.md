@@ -28,6 +28,24 @@ Nova v0.2 now provides:
 - [Nova Built-in Functions Reference](docs/Nova_Built_in_Functions_Reference_v0.1.md)
 - [Nova Certification Lab](docs/Nova_Certification_Lab_v0.2.md)
 
+## Installation
+
+From a local clone:
+
+```bash
+git clone https://github.com/SHAKTHI2207/Nova-V0.1.git
+cd Nova-V0.1
+python3 -m pip install -e .
+```
+
+Then use the command from your terminal:
+
+```bash
+nova --help
+nova run examples/hello.nv
+nova
+```
+
 ## Example
 
 Run the sample program:

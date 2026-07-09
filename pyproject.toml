@@ -6,10 +6,15 @@ build-backend = "setuptools.build_meta"
 name = "nova"
 version = "0.2"
 description = "Nova compiler and CLI"
+readme = "README.md"
 requires-python = ">=3.9"
 
 [project.scripts]
 nova = "compiler.cli:main"
 
-[tool.setuptools]
-packages = ["compiler", "compiler.ast", "compiler.backend", "compiler.frontend", "compiler.parser", "compiler.semantic"]
+[project.urls]
+Homepage = "https://github.com/SHAKTHI2207/Nova-V0.1"
+Repository = "https://github.com/SHAKTHI2207/Nova-V0.1"
+
+[tool.setuptools.packages.find]
+include = ["compiler*"]
