@@ -33,8 +33,8 @@ Nova v0.2 now provides:
 From a local clone:
 
 ```bash
-git clone https://github.com/SHAKTHI2207/Nova-V0.1.git
-cd Nova-V0.1
+git clone https://github.com/SHAKTHI2207/Nova-v0.2.git
+cd Nova-v0.2
 python3 -m pip install -e .
 ```
 
