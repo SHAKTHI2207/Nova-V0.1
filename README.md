@@ -56,3 +56,22 @@ python3 -m unittest discover -s tests -v
 - v0.3.0: hardened compiler, runtime diagnostics, module loading, CLI, and NovaBook foundation
 - v0.5: IR and optimizer layer
 - v1.0: editor and language server integration
+
+## Release & Install
+
+This repository now contains a recovered v0.3 stable release tagged as `v0.3.1`.
+
+Install locally:
+
+```bash
+pip install .
+```
+
+Run the CLI:
+
+```bash
+nova --help
+nova run examples/hello.nv
+```
+
+See the recovery notes: [RELEASE_v0.3.1.md](docs/RELEASE_v0.3.1.md)
