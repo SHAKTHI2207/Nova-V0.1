@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-from typing import Any
+from compiler.modules.module import NovaModule
 
 
-class ModuleAdapter:
+class ModuleAdapter(NovaModule):
     """Simple adapter shell for future Nova stdlib modules."""
 
-    def __init__(self, name: str, backend: str | None = None) -> None:
-        self.name = name
+    def __init__(self, name: str, backend: str | None = None, dependencies: list[str] | None = None) -> None:
+        super().__init__(name=name, dependencies=dependencies)
         self.backend = backend
 
     def describe(self) -> str:
@@ -15,18 +15,12 @@ class ModuleAdapter:
             return f"{self.name} -> {self.backend}"
         return self.name
 
+    def api(self) -> dict[str, object]:
+        return {}
 
-class ModuleRegistry:
-    def __init__(self) -> None:
-        self.modules: dict[str, ModuleAdapter] = {}
+    def execute(self, operation: str, *args: object, **kwargs: object) -> object:
+        raise NotImplementedError(f"module '{self.name}' does not implement '{operation}' yet")
 
-    def register(self, name: str, backend: str | None = None) -> ModuleAdapter:
-        adapter = ModuleAdapter(name=name, backend=backend)
-        self.modules[name] = adapter
-        return adapter
+from compiler.modules.registry import ModuleRegistry
 
-    def list_modules(self) -> list[str]:
-        return sorted(self.modules)
-
-    def get(self, name: str) -> ModuleAdapter | None:
-        return self.modules.get(name)
+__all__ = ["ModuleAdapter", "ModuleRegistry"]

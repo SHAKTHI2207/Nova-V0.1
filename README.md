@@ -1,46 +1,40 @@
 # Nova
 
-Nova is a compiled programming language designed for the AI era. It combines readable syntax, high-performance execution, and a module-driven standard library for analytics, machine learning, dashboards, business intelligence, and intelligent automation.
+Nova is a small compiled programming language implemented in Python. It currently supports:
 
-Nova aims to provide a clean, Nova-native developer experience while seamlessly leveraging the powerful Python ecosystem underneath through adapters and runtime modules.
+- lexical analysis
+- parsing into an AST
+- semantic analysis
+- C code generation
+- building and running programs through a CLI
+- NovaBook local browser notebooks for code, charts, and ML demos
 
 ## Current status
 
-Nova v0.2 now provides:
-
-- a working compiler pipeline
-- a branded interactive workspace runtime
-- persistent runtime state for variables and commands
-- a module-oriented direction for future stdlib growth
+Nova 0.3.0 Stable is the hardened compiler and runtime checkpoint.
 
 ## Architecture
 
 - Frontend: lexer and parser
 - Middle-end: semantic analyzer, symbol table, scopes, diagnostics
 - Backend: C generator, emitter, runtime, formatter
-- Runtime: interactive Nova workspace with persistent state and slash commands
-- Ecosystem: module API and Python-backed adapters for AI, analytics, and business tooling
-
-## Design documents
-
-- [Nova Keyword Reference](docs/Nova_Keyword_Reference_v0.1.md)
-- [Nova Standard Library Reference](docs/Nova_Standard_Library_Reference_v0.1.md)
-- [Nova Built-in Functions Reference](docs/Nova_Built_in_Functions_Reference_v0.1.md)
-- [Nova Certification Lab](docs/Nova_Certification_Lab_v0.2.md)
+- Orchestration: compiler and CLI entrypoints
 
 ## Example
 
 Run the sample program:
 
 ```bash
-nova run examples/hello.nv
+python3 -m compiler.cli run examples/hello.nv
 ```
 
-Start the interactive workspace:
+Start NovaBook:
 
 ```bash
-nova
+python3 -m novabook.server --no-open
 ```
+
+Then open `http://127.0.0.1:8765`.
 
 ## Development
 
@@ -50,9 +44,15 @@ Run the test suite:
 python3 -m unittest discover -s tests -v
 ```
 
+## Design Documents
+
+- [NovaBook](docs/NovaBook.md)
+- [Nova Foundation Modules v0.3](docs/Nova_Foundation_Modules_v0.3.md)
+- [Module System Architecture](docs/Module_System_Architecture.md)
+- [Nova Engineering Principles](docs/Nova_Engineering_Principles.md)
+
 ## Roadmap
 
-- v0.2: interactive workspace, runtime state, module-oriented stdlib planning
-- v0.3: module API and adapter layer for Python-backed libraries
+- v0.3.0: hardened compiler, runtime diagnostics, module loading, CLI, and NovaBook foundation
 - v0.5: IR and optimizer layer
 - v1.0: editor and language server integration

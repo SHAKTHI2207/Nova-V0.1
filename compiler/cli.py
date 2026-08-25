@@ -9,7 +9,8 @@ from pathlib import Path
 
 from compiler import __version__
 from compiler.compiler import NovaCompiler
-from compiler.modules.adapter import ModuleRegistry
+from compiler.errors import NovaError, NovaRuntimeError, ParseError, SemanticError
+from compiler.modules import ModuleManager
 
 
 class REPLRuntime:
@@ -17,7 +18,8 @@ class REPLRuntime:
         self.compiler = NovaCompiler()
         self.state: dict[str, object] = {}
         self.history: list[str] = []
-        self.modules = ModuleRegistry()
+        self.module_manager = ModuleManager()
+        self.modules = self.module_manager.registry
         self._register_default_modules()
         self.builtins = {
             "sqrt": math.sqrt,
@@ -30,19 +32,22 @@ class REPLRuntime:
         }
 
     def _register_default_modules(self) -> None:
-        self.modules.register("ai", "transformers / torch")
-        self.modules.register("ml", "scikit-learn")
-        self.modules.register("analytics", "pandas / polars")
-        self.modules.register("charts", "matplotlib / plotly")
-        self.modules.register("dashboard", "plotly / streamlit")
-        self.modules.register("sql", "sqlalchemy")
+        for name, backend in {
+            "analytics": "pandas / polars",
+            "dataframe": "pandas / polars",
+            "dashboard": "plotly / streamlit",
+            "ai": "local / hosted LLM",
+            "ml": "scikit-learn / torch",
+        }.items():
+            if self.modules.get(name) is None:
+                self.module_manager.register(name, backend)
 
     def _print_banner(self) -> None:
         print("╭──────────────────────────────────────────────────────╮")
         print("│                  ✦ Nova Runtime ✦                   │")
         print("│              Simple. Readable. Compiled.            │")
         print("│                                                      │")
-        print("│  Nova 0.2 Alpha                                     │")
+        print("│  Nova 0.3.0 Stable                                  │")
         print("│  Type /help for commands                            │")
         print("│  Type /examples for demos                           │")
         print("╰──────────────────────────────────────────────────────╯")
@@ -70,12 +75,8 @@ class REPLRuntime:
         parts = command.split()
         if len(parts) == 1:
             print("Standard Library")
-            print("- ai")
-            print("- ml")
-            print("- analytics")
-            print("- charts")
-            print("- dashboard")
-            print("- sql")
+            for module in self.modules.list_modules():
+                print(f"- {module}")
             return
         module = parts[1]
         adapter = self.modules.get(module)
@@ -134,92 +135,104 @@ class REPLRuntime:
                 return 0
 
             try:
+                if stripped.startswith("go "):
+                    module_name = stripped[3:].strip()
+                    result = self.module_manager.load(module_name)
+                    print("\n".join(result.messages))
+                    continue
+
                 if self._is_assignment(stripped):
                     name, expression = self._parse_assignment(stripped)
-                    value = self._evaluate_expression(expression)
+                    value = self._evaluate_expression(expression, diagnostic_source=stripped, column=stripped.find(expression) + 1)
                     if value is not None:
                         self.state[name] = value
                     continue
 
                 if stripped.startswith("say "):
-                    value = self._evaluate_expression(stripped[4:].strip())
+                    expression = stripped[4:].strip()
+                    value = self._evaluate_expression(expression, diagnostic_source=stripped, column=stripped.find(expression) + 1)
                     if value is not None:
                         print(self._format_value(value))
                     continue
 
-                if self._is_expression(stripped):
-                    value = self._evaluate_expression(stripped)
-                    if value is not None:
-                        print(self._format_value(value))
+                value = self._evaluate_expression(stripped, diagnostic_source=stripped, column=1)
+                if value is not None:
+                    print(self._format_value(value))
                     continue
 
-                generated_c = self.compiler.compile_source(source)
-                output_path = Path("/tmp/nova_repl.c")
-                output_path.write_text(generated_c)
-                compile_result = subprocess.run(["cc", str(output_path), "-o", "/tmp/nova_repl"], capture_output=True, text=True)
-                if compile_result.returncode != 0:
-                    print(compile_result.stderr, end="")
-                    continue
-                run_result = subprocess.run(["/tmp/nova_repl"], capture_output=True, text=True)
-                if run_result.returncode != 0:
-                    print(run_result.stderr, end="")
-                    continue
-                print(run_result.stdout, end="")
+                print("Unsupported interactive input")
             except SystemExit:
                 print("Goodbye!")
                 return 0
+            except NovaError as exc:
+                print(exc.format())
             except Exception as exc:
-                print(str(exc))
-
-        return 0
+                print(NovaRuntimeError(str(exc), source=stripped, column=1).format())
 
     def _is_assignment(self, source: str) -> bool:
         return bool(re.match(r"^([A-Za-z_][A-Za-z0-9_]*)\s*=", source))
 
     def _parse_assignment(self, source: str) -> tuple[str, str]:
-        match = re.match(r"^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$", source)
+        match = re.match(r"^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$", source)
         if not match:
-            raise ValueError("invalid assignment")
-        return match.group(1), match.group(2)
+            raise ParseError(
+                "Expected an assignment like 'name = value'.",
+                source=source,
+                column=1,
+                example="age = 21",
+            )
+        expression = match.group(2).strip()
+        if not expression:
+            raise ParseError(
+                "Expected an expression after '='.",
+                source=source,
+                column=source.find("=") + 2,
+                example="age = 21",
+            )
+        return match.group(1), expression
 
-    def _is_expression(self, source: str) -> bool:
-        stripped = source.strip()
+    def _evaluate_expression(
+        self,
+        expression: str,
+        *,
+        diagnostic_source: str | None = None,
+        column: int = 1,
+    ) -> object | None:
+        stripped = expression.strip()
+        diagnostic_source = diagnostic_source or stripped
         if not stripped:
-            return False
-        return "=" not in stripped and not stripped.startswith(("say ", "say")) and not stripped.startswith(("if ", "repeat ", "while ", "fn ", "go "))
-
-    def _evaluate_expression(self, source: str) -> object | None:
-        stripped = source.strip()
-        if not stripped:
             return None
-        if stripped in self.builtins:
-            return self.builtins[stripped]()
-        if stripped.endswith("("):
-            return None
-        if stripped.startswith("sqrt(") and stripped.endswith(")"):
-            arg = stripped[len("sqrt("):-1].strip()
-            return self.builtins["sqrt"](float(self._resolve_value(arg)))
-        if stripped.startswith("pow(") and stripped.endswith(")"):
-            inner = stripped[len("pow("):-1]
-            left, right = [part.strip() for part in inner.split(",", 1)]
-            return self.builtins["pow"](float(self._resolve_value(left)), float(self._resolve_value(right)))
-        if stripped.startswith("abs(") and stripped.endswith(")"):
-            arg = stripped[len("abs("):-1].strip()
-            return self.builtins["abs"](float(self._resolve_value(arg)))
         try:
-            return eval(stripped, {**self.builtins}, self.state)
-        except Exception:
-            return None
+            return eval(stripped, {**self.builtins, "__builtins__": {}}, self.state)
+        except NameError:
+            raise SemanticError(
+                f"Undefined variable: '{stripped}'",
+                source=diagnostic_source,
+                column=column,
+                suggestion=self._suggest_name(stripped),
+            )
+        except SyntaxError as exc:
+            raise ParseError(str(exc), source=diagnostic_source, column=column)
+        except Exception as exc:
+            raise NovaRuntimeError(str(exc), source=diagnostic_source, column=column)
 
-    def _resolve_value(self, value: str) -> object:
-        if value in self.state:
-            return self.state[value]
-        try:
-            return float(value)
-        except ValueError:
-            return value
+    def _suggest_name(self, name: str) -> str | None:
+        if not self.state:
+            return None
+        first_letter_matches = [candidate for candidate in self.state if candidate[:1] == name[:1]]
+        if first_letter_matches:
+            return f"Did you mean '{first_letter_matches[0]}'?"
+        return f"Known variables: {', '.join(sorted(self.state))}"
 
     def _format_value(self, value: object) -> str:
+        if value is None:
+            return ""
+        if isinstance(value, bool):
+            return "true" if value else "false"
+        if isinstance(value, list):
+            return "\n".join(str(item) for item in value) if value else "(empty)"
+        if isinstance(value, dict):
+            return "\n".join(f"{key}: {entry}" for key, entry in value.items()) if value else "(empty)"
         if isinstance(value, float) and value.is_integer():
             return str(int(value))
         return str(value)
@@ -245,7 +258,7 @@ def build_command() -> argparse.ArgumentParser:
 
 def print_banner() -> None:
     print("╔════════════════════════════════════╗")
-    print("║            Nova 0.2               ║")
+    print("║          Nova 0.3.0               ║")
     print("║     Simple. Readable. Compiled.   ║")
     print("╚════════════════════════════════════╝")
     print()
@@ -272,7 +285,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if argv[0] == "version":
-        print(f"Nova {__version__} Bootstrap")
+        print(f"Nova {__version__}")
         return 0
 
     parser = build_command()
@@ -289,12 +302,17 @@ def main(argv: list[str] | None = None) -> int:
 
     compiler = NovaCompiler()
 
-    if args.command == "check":
-        compiler.validate_file(source_path)
-        print(f"Checked {source_path}")
-        return 0
+    try:
+        if args.command == "check":
+            compiler.validate_file(source_path)
+            print(f"Checked {source_path}")
+            return 0
 
-    generated_c = compiler.compile_file(source_path)
+        generated_c = compiler.compile_file(source_path)
+    except NovaError as exc:
+        print(exc.format(), file=sys.stderr)
+        return 1
+
     output_path = source_path.with_suffix(".c")
     output_path.write_text(generated_c)
 

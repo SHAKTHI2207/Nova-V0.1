@@ -5,16 +5,16 @@ from pathlib import Path
 
 from compiler.ast import nodes
 from compiler.ast.printer import print_ast
+from compiler.errors import ParseError
 from compiler.frontend.lexer import Lexer, LexerError
 from compiler.frontend.token import Token
 from compiler.frontend.token_type import TokenType
 
 
-class ParserError(Exception):
+class ParserError(ParseError):
     def __init__(self, token: Token, message: str):
-        super().__init__(f"{token.line}:{token.column}: {message}")
         self.token = token
-        self.message = message
+        super().__init__(message, line=token.line, column=token.column)
 
 
 class Parser:
@@ -261,4 +261,3 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

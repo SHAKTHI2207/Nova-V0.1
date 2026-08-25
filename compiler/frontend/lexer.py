@@ -4,18 +4,16 @@ import sys
 from pathlib import Path
 from typing import Iterable
 
+from compiler.errors import LexerError as NovaLexerError
 from .keywords import KEYWORDS
 from .scanner import Scanner
 from .token import Token
 from .token_type import TokenType
 
 
-class LexerError(Exception):
+class LexerError(NovaLexerError):
     def __init__(self, message: str, line: int, column: int):
-        super().__init__(f"{line}:{column}: {message}")
-        self.message = message
-        self.line = line
-        self.column = column
+        super().__init__(message, line=line, column=column)
 
 
 class Lexer:
@@ -265,4 +263,3 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

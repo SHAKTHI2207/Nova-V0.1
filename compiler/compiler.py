@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from compiler.ast import nodes
 from compiler.backend.generator import CGenerator
 from compiler.frontend.lexer import Lexer
 from compiler.parser.parser import Parser

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NovaBook</title>
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="mark">N</div>
+          <div>
+            <h1>NovaBook</h1>
+            <p>Local notebook</p>
+          </div>
+        </div>
+        <nav class="nav">
+          <button class="nav-item active" data-kind="nova">Nova</button>
+          <button class="nav-item" data-kind="chart">Charts</button>
+          <button class="nav-item" data-kind="ml">ML</button>
+          <button class="nav-item" data-kind="markdown">Notes</button>
+        </nav>
+        <section class="state">
+          <h2>Workspace</h2>
+          <pre id="workspace-state"></pre>
+        </section>
+      </aside>
+
+      <section class="workspace">
+        <header class="toolbar">
+          <div>
+            <h2 id="cell-title">Nova Cell</h2>
+            <p id="cell-subtitle">Run Nova and inspect the compiler pipeline.</p>
+          </div>
+          <div class="actions">
+            <button id="sample-btn">Sample</button>
+            <button id="run-btn">Run</button>
+          </div>
+        </header>
+
+        <section class="notebook-grid">
+          <section class="editor-pane">
+            <textarea id="source" spellcheck="false"></textarea>
+          </section>
+
+          <section class="output-pane">
+            <div class="tabs">
+              <button class="tab active" data-tab="output">Output</button>
+              <button class="tab" data-tab="visual">Visual</button>
+              <button class="tab" data-tab="tokens">Tokens</button>
+              <button class="tab" data-tab="ast">AST</button>
+              <button class="tab" data-tab="c">C</button>
+            </div>
+            <pre id="output" class="panel active"></pre>
+            <div id="visual" class="panel">
+              <canvas id="chart" width="960" height="540"></canvas>
+            </div>
+            <pre id="tokens" class="panel"></pre>
+            <pre id="ast" class="panel"></pre>
+            <pre id="c" class="panel"></pre>
+          </section>
+        </section>
+      </section>
+    </main>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
+

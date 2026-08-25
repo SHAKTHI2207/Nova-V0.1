@@ -16,11 +16,6 @@ class SemanticAnalyzer(NodeVisitor):
     def __init__(self):
         self.symbol_table = SymbolTable()
         self.diagnostics = Diagnostics()
-        self._register_builtins()
-
-    def _register_builtins(self) -> None:
-        self.symbol_table.define(Symbol("input", FunctionType([STRING], STRING), "function"))
-        self.symbol_table.define(Symbol("say", FunctionType([ANY], ANY), "function"))
 
     def analyze(self, program: nodes.ProgramNode) -> None:
         self.visit(program)
@@ -68,13 +63,6 @@ class SemanticAnalyzer(NodeVisitor):
     def visit_RepeatNode(self, node: nodes.RepeatNode) -> None:
         self.visit(node.count)
         self.symbol_table.push_scope("repeat")
-        for statement in node.body:
-            self.visit(statement)
-        self.symbol_table.pop_scope()
-
-    def visit_WhileNode(self, node: nodes.WhileNode) -> None:
-        self.visit(node.condition)
-        self.symbol_table.push_scope("while")
         for statement in node.body:
             self.visit(statement)
         self.symbol_table.pop_scope()
