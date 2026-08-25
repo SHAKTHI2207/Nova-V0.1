@@ -61,11 +61,30 @@ python3 -m unittest discover -s tests -v
 
 This repository now contains a recovered v0.3 stable release tagged as `v0.3.1`.
 
-Install locally:
+Install locally on Mac:
 
-```bash
-pip install .
-```
+git clone https://github.com/SHAKTHI2207/Nova.git
+cd Nova
+
+python3 -m venv .venv
+source .venv/bin/activate
+
+python3 -m pip install --upgrade pip
+python3 -m pip install .
+
+
+Install locally on Windows:
+
+git clone https://github.com/YOUR_USERNAME/Nova.git
+cd Nova
+
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+
+python -m pip install --upgrade pip
+python -m pip install .
+
+nova
 
 Run the CLI:
 
